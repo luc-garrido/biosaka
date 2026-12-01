@@ -21,7 +21,7 @@ class Usuario(Base):
     id: Mapped[int] = mapped_column(BIGINT(unsigned=True), primary_key=True)
     nome: Mapped[str] = mapped_column(String(120))
     telefone: Mapped[str] = mapped_column(String(16), unique=True)
-    email: Mapped[str | None] = mapped_column(String(254), unique=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
     senha_hash: Mapped[str] = mapped_column(String(255))
     criado_em: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
 
