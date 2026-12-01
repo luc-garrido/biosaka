@@ -23,7 +23,7 @@ Detalhes da arquitetura em [backend/ARQUITETURA.md](backend/ARQUITETURA.md).
 
 | Tabela | Conteúdo |
 | --- | --- |
-| usuarios | Nome, telefone único, e-mail único opcional e hash scrypt da senha |
+| usuarios | Nome, telefone único, e-mail único obrigatório (usado no login) e hash scrypt da senha |
 | apiarios | Locais pertencentes a um usuário |
 | colmeias | Código único por apiário, situação, dados da rainha e tara opcional |
 | inspecoes | Observações manuais, campos "não avaliado" explícitos e indicação de manejo (`houve_manejo`) |
@@ -34,11 +34,15 @@ Relacionamentos: usuarios 1:N apiarios 1:N colmeias; colmeias 1:N inspecoes;
 colmeias 1:N series_dataset 1:N leituras. Todas as chaves estrangeiras são
 `NOT NULL` com `ON DELETE RESTRICT`.
 
+![DER do BioSaka](docs/der.png)
+
 Scripts SQL:
 
 - `database/v3/01_cadastros.sql`: usuarios, apiarios, colmeias e inspecoes.
 - `database/v3/02_medicoes.sql`: series_dataset e leituras.
 - `database/v3/03_migracao_manejo.sql`: adiciona `houve_manejo` em bancos criados antes dessa coluna.
+- `database/v3/04_migracao_email_obrigatorio.sql`: torna o e-mail obrigatório em bancos criados antes dessa regra.
+- `database/v3/dados_demo.py`: cria a conta, o apiário, as colmeias e as inspeções de demonstração.
 
 Os scripts 01 e 02 rodam automaticamente apenas quando o volume do Docker está vazio.
 O backend não executa `create_all` nem migrações automáticas.
@@ -75,10 +79,11 @@ Conexão padrão: `127.0.0.1:3307`, banco `biosaka_v3_dev`, usuário `biosaka`. 
 nome e usuário podem ser alterados por `BIOSAKA_DB_HOST`, `BIOSAKA_DB_PORT`,
 `BIOSAKA_DB_NAME` e `BIOSAKA_DB_USER`.
 
-Para atualizar um banco criado antes da coluna `houve_manejo`, rode uma única vez:
+Para atualizar um banco criado antes dessas mudanças, rode cada migração uma única vez:
 
 ```powershell
 Get-Content database/v3/03_migracao_manejo.sql | docker exec -i biosaka-v3-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" biosaka_v3_dev'
+Get-Content database/v3/04_migracao_email_obrigatorio.sql | docker exec -i biosaka-v3-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" biosaka_v3_dev'
 ```
 
 Não execute `docker compose down -v`: isso apaga o volume e os dados importados.
@@ -97,7 +102,19 @@ A importação usa `weight_2017.csv` (kg, Würzburg, 2017; fuso não informado p
 cria uma conta técnica bloqueada para login e a colmeia `WURZBURG-2017`.
 Resultado da carga: 524.110 leituras, 507 pesos negativos preservados para revisão e
 60 horários repetidos preservados. Reimportar o mesmo arquivo não duplica linhas;
-um arquivo com checksum diferente é rejeitado. Consultas de conferência em
+um arquivo com checksum diferente é rejeitado.
+
+### Dados de demonstração
+
+Depois da importação, crie a conta e os cadastros usados na apresentação
+(apiário Sítio Boa Vista, colmeias COL-001 a COL-003 e três inspeções, uma com manejo):
+
+```powershell
+.venv/Scripts/python.exe database/v3/dados_demo.py --senha "escolha-uma-senha"
+```
+
+O script não duplica registros se for executado de novo e não altera o dataset.
+A senha só é usada quando a conta é criada; ela não fica gravada no repositório. Consultas de conferência em
 `database/v3/ver_peso_no_workbench.sql` e `database/v3/consultas.sql`.
 
 ### 3. API

@@ -61,6 +61,7 @@ def test_senha_e_telefone_unico(client, colmeia):
         assert "senha-ficticia-de-teste" not in usuario.senha_hash
         telefone = usuario.telefone
     assert client.post("/usuarios", json={"nome": "Outro", "telefone": telefone,
+                                           "email": "outro" + telefone[1:] + "@teste.com",
                                            "senha": "outra-senha-teste"}).status_code == 409
 
 
@@ -119,3 +120,10 @@ def test_diagnostico_sem_leituras_nao_recomenda_colheita(client, colmeia):
     colheita = next(r for r in corpo["detalhes_regras"] if r["codigo"] == "RF03")
     assert colheita["disparou"] is False
     assert client.get("/colmeias/999999999/diagnostico").status_code == 404
+
+
+def test_cadastro_sem_email_e_recusado(client):
+    resposta = client.post("/usuarios", json={"nome": "Sem email", "telefone": "+5511987650000",
+                                             "senha": "senha-de-teste-2"})
+    assert resposta.status_code == 422
+    assert any(erro["loc"][-1] == "email" for erro in resposta.json()["detail"])

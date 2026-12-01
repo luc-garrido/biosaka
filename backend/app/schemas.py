@@ -15,7 +15,7 @@ class Entrada(BaseModel):
 class UsuarioInput(Entrada):
     nome: Nome
     telefone: Annotated[str, Field(pattern=r"^\+[1-9][0-9]{7,14}$")]
-    email: EmailStr | None = None
+    email: EmailStr
     senha: SecretStr = Field(min_length=8, max_length=128)
 
 
@@ -24,7 +24,7 @@ class UsuarioOutput(BaseModel):
     id: int
     nome: str
     telefone: str
-    email: str | None
+    email: str
 
 
 class ApiarioInput(Entrada):
