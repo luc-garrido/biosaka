@@ -9,7 +9,7 @@ CREATE TABLE usuarios (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     nome VARCHAR(120) NOT NULL,
     telefone VARCHAR(16) NOT NULL COMMENT 'Formato internacional: + seguido de digitos; normalizado pela API',
-    email VARCHAR(254) NULL,
+    email VARCHAR(254) NOT NULL COMMENT 'Usado no login; unico',
     senha_hash VARCHAR(255) NOT NULL,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),

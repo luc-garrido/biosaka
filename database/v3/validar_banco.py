@@ -20,8 +20,8 @@ def main():
     telefone = '+999' + str(int(marca[:8], 16)).zfill(10)
     base = f"""
 START TRANSACTION;
-INSERT INTO usuarios (nome, telefone, senha_hash)
-VALUES ('teste-integridade-{marca}', '{telefone}', 'HASH_FICTICIO_SOMENTE_TESTE');
+INSERT INTO usuarios (nome, telefone, email, senha_hash)
+VALUES ('teste-integridade-{marca}', '{telefone}', 'integridade-{marca}@teste.local', 'HASH_FICTICIO_SOMENTE_TESTE');
 SET @u = LAST_INSERT_ID();
 INSERT INTO apiarios (usuario_id, nome) VALUES (@u, 'Apiario de teste');
 SET @a = LAST_INSERT_ID();
@@ -45,7 +45,7 @@ ROLLBACK;
         raise RuntimeError('Falha no fluxo relacional: ' + sucesso.stderr + sucesso.stdout)
     print('OK: cadeia usuario -> apiario -> colmeia -> serie -> leitura; timestamp repetido e valor ausente preservados.')
     casos = [
-        ('telefone unico', f"INSERT INTO usuarios (nome,telefone,senha_hash) VALUES ('duplicado','{telefone}','teste');", '1062'),
+        ('telefone unico', f"INSERT INTO usuarios (nome,telefone,email,senha_hash) VALUES ('duplicado','{telefone}','dup-{marca}@teste.local','teste');", '1062'),
         ('codigo unico por apiario', "INSERT INTO colmeias (apiario_id,codigo) VALUES (@a,'TESTE-01');", '1062'),
         ('chave estrangeira', "INSERT INTO inspecoes (colmeia_id,data_inspecao) VALUES (0,'2017-01-01');", '1452'),
         ('exclusao restringida', 'DELETE FROM apiarios WHERE id=@a;', '1451'),
