@@ -49,6 +49,7 @@ def client():
 def colmeia(client):
     telefone = "+999" + str(int(uuid.uuid4().hex[:8], 16)).zfill(10)
     usuario = client.post("/usuarios", json={"nome": "Teste", "telefone": telefone,
+                                            "email": f"teste{telefone[1:]}@teste.com",
                                             "senha": "senha-ficticia-de-teste"})
     assert usuario.status_code == 201, usuario.text
     assert "senha" not in usuario.json() and "senha_hash" not in usuario.json()

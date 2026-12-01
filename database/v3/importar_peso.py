@@ -22,6 +22,7 @@ CSV = 'weight_2017.csv'
 SERIE = 'beehive-metrics-v3-wurzburg-weight-2017'
 TELEFONE_DEMO = '+9990000000000'
 NOME_DEMO = 'Demonstracao Beehive Metrics - sem login'
+EMAIL_DEMO = 'dataset.beehive@biosaka.local'
 HASH_BLOQUEADO = '!CONTA_DEMONSTRACAO_BLOQUEADA'
 
 
@@ -83,8 +84,8 @@ def preparar_sql(zip_path, sql_path):
                         "SET @lock_import=GET_LOCK('biosaka_import_weight_2017',15);\n")
             exigir(saida, 'lock', '@lock_import=1')
             saida.write('START TRANSACTION;\n')
-            saida.write('INSERT INTO usuarios (nome,telefone,senha_hash) SELECT '
-                        f'{literal(NOME_DEMO)},{literal(TELEFONE_DEMO)},{literal(HASH_BLOQUEADO)} '
+            saida.write('INSERT INTO usuarios (nome,telefone,email,senha_hash) SELECT '
+                        f'{literal(NOME_DEMO)},{literal(TELEFONE_DEMO)},{literal(EMAIL_DEMO)},{literal(HASH_BLOQUEADO)} '
                         f'WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE telefone={literal(TELEFONE_DEMO)});\n'
                         f'SET @u=(SELECT id FROM usuarios WHERE telefone={literal(TELEFONE_DEMO)});\n')
             exigir(saida, 'conta_demo', f"EXISTS(SELECT 1 FROM usuarios WHERE id=@u AND nome={literal(NOME_DEMO)} AND senha_hash={literal(HASH_BLOQUEADO)})")
