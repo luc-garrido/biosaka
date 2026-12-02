@@ -138,14 +138,18 @@ async function desenhar(dias) {
     for (let i = 0; i < pedidos.length; i += 6) {
       paginas.push(...await Promise.all(pedidos.slice(i, i + 6).map(f => f())));
     }
-    const pontos = paginas.flatMap(p => p.itens)
+    const lidos = paginas.flatMap(p => p.itens)
       .filter(l => l.valor_original !== null)
       .map(l => ({x: new Date(l.instante_original).getTime(), y: Number(l.valor_original)}));
+    // Peso negativo é ruído do sensor: continua guardado no banco, mas não aparece no gráfico.
+    const pontos = lidos.filter(p => p.y >= 0);
+    const negativos = lidos.length - pontos.length;
     const total = paginas.reduce((soma, p) => soma + p.total, 0);
 
     $("info-grafico").textContent = pontos.length
       ? `${pontos.length} pontos exibidos de ${total} leituras no período (${formatarData(semFuso(inicio))} a ${formatarData(fimEscolhido)}). Horário original do dataset.`
-      : "Sem leituras neste período. Experimente outra data (o dataset é de 2017).";
+        + (negativos ? ` ${negativos} leitura(s) com peso negativo (erro do sensor) foram ocultadas.` : "")
+      : "Sem leituras válidas neste período. Experimente outra data (o dataset é de 2017).";
     montarGrafico(pontos);
   } catch (erro) {
     $("info-grafico").textContent = erro.message;
