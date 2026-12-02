@@ -57,7 +57,8 @@ function renderizar() {
       ${esc(apiario ? apiario.nome : "Apiário " + c.apiario_id)}</p>
       <div class="status ${classe}">Situação cadastral: ${texto}</div>
       <a class="botao-link primario" href="detalhes.html?id=${c.id}">Ver detalhes</a>
-      <button class="secundario" data-id="${c.id}">${c.situacao === "inativa" ? "Reativar" : "Desativar"}</button></div>`;
+      <button class="secundario" data-id="${c.id}">${c.situacao === "inativa" ? "Reativar" : "Desativar"}</button>
+      <button class="perigo" data-id="${c.id}" data-acao="excluir">Excluir</button></div>`;
   }).join("") : `<div class="vazio"><h2>Nenhuma colmeia cadastrada</h2>
       <p>${apiarios.length ? "Clique em “+ Nova colmeia” para começar." : "Comece cadastrando seu primeiro apiário."}</p></div>`;
 }
@@ -180,6 +181,7 @@ $("form-apiario").onsubmit = async e => {
 $("lista").onclick = async e => {
   const botao = e.target.closest("button[data-id]");
   if (!botao || botao.disabled) return;
+  if (botao.dataset.acao === "excluir") return excluir(botao);
   botao.disabled = true;
   try {
     // PUT substitui o registro: buscar antes evita apagar tara e dados da rainha ausentes no formulário.
@@ -195,5 +197,26 @@ $("lista").onclick = async e => {
     botao.disabled = false;
   }
 };
+
+// ---------- Exclusão de colmeia (DELETE /colmeias/{id}) ----------
+// O banco recusa (409) colmeias com inspeções ou leituras; nesse caso a mensagem sugere desativar.
+async function excluir(botao) {
+  const id = Number(botao.dataset.id);
+  const alvo = colmeias.find(c => c.id === id);
+  if (!confirm(`Excluir a colmeia ${alvo ? alvo.codigo : id}? Essa ação não pode ser desfeita.`)) return;
+  botao.disabled = true;
+  try {
+    await requisitar("/colmeias/" + id, "DELETE");
+    colmeias = colmeias.filter(c => c.id !== id);
+    renderizar();
+    toast("Colmeia excluída!", true);
+  } catch (erro) {
+    toast(erro.status === 409
+      ? "Esta colmeia tem inspeções ou leituras registradas e não pode ser excluída. Use “Desativar”."
+      : erro.message, false);
+  } finally {
+    botao.disabled = false;
+  }
+}
 
 carregar();
