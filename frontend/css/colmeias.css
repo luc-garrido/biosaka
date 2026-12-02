@@ -90,6 +90,16 @@ button,
   background: #FEF1D0;
 }
 
+.perigo {
+  background: none;
+  color: var(--vermelho);
+  box-shadow: inset 0 0 0 2px var(--vermelho);
+}
+
+.perigo:hover:not(:disabled) {
+  background: #FBE1DE;
+}
+
 .botao-link {
   text-decoration: none;
 }
