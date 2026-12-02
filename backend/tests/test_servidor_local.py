@@ -98,4 +98,27 @@ def test_exige_token_exceto_login_e_cadastro(console_local):
         assert pedir("GET", "/api/series/3/leituras?limite=10")[0] == 200
         assert pedir("GET", "/api/colmeias/9/diagnostico")[0] == 200
         assert pedir("POST", "/api/inspecoes", "{}", {"Origin": "http://" + host, "Content-Type": "application/json"})[0] == 200
-        assert pedir("DELETE", "/api/colmeias/1")[0] in (404, 501)
+
+
+def test_exclusao_so_de_colmeia_com_token_e_origem_local(console_local):
+    pedir, host = console_local
+    origem = {"Origin": "http://" + host}
+    class Resposta:
+        status = 204
+        def read(self): return b''
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+    with patch("frontend.servidor.urlopen", return_value=Resposta()) as upstream:
+        assert pedir("DELETE", "/api/colmeias/1")[0] == 403
+        assert pedir("DELETE", "/api/colmeias/1", headers={**origem, "Authorization": ""})[0] == 401
+        assert pedir("DELETE", "/api/apiarios/1", headers=origem)[0] == 404
+        assert pedir("DELETE", "/api/inspecoes/1", headers=origem)[0] == 404
+        upstream.assert_not_called()
+        assert pedir("DELETE", "/api/colmeias/7", headers=origem) == (204, b"")
+        request = upstream.call_args.args[0]
+        assert request.get_method() == "DELETE" and request.data is None
+        assert request.full_url == "http://127.0.0.1:8000/colmeias/7"
+        assert request.get_header("Authorization") == BEARER
+    erro = HTTPError("http://127.0.0.1:8000/colmeias/7", 409, "Conflict", {}, BytesIO(b'{"detail":"dependencias"}'))
+    with patch("frontend.servidor.urlopen", side_effect=erro):
+        assert pedir("DELETE", "/api/colmeias/7", headers=origem)[0] == 409

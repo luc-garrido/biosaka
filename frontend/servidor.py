@@ -63,7 +63,7 @@ class ServidorLocal(SimpleHTTPRequestHandler):
         if not publica and not re.fullmatch(r"Bearer [A-Za-z0-9_\-.]{20,2048}", autorizacao):
             return self.responder(401, "Entre na sua conta para continuar.")
         corpo = None
-        if self.command != "GET":
+        if self.command not in ("GET", "DELETE"):
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
                 return self.responder(415, "Envie JSON.")
             try:
@@ -91,6 +91,7 @@ class ServidorLocal(SimpleHTTPRequestHandler):
                 r"/inspecoes", r"/series", r"/series/\d+/leituras"),
         "POST": (r"/auth/login", r"/usuarios", r"/apiarios", r"/colmeias", r"/inspecoes"),
         "PUT": (r"/colmeias/\d+",),
+        "DELETE": (r"/colmeias/\d+",),
     }
 
     def permitida(self, caminho):
@@ -98,6 +99,7 @@ class ServidorLocal(SimpleHTTPRequestHandler):
 
     do_POST = encaminhar
     do_PUT = encaminhar
+    do_DELETE = encaminhar
 
 
 if __name__ == "__main__":
