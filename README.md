@@ -240,7 +240,7 @@ scripts SQL e o removem ao final; o banco `biosaka_v3_dev` e o dataset não são
 - Henrique Fernandes Silvestre: back-end e motor biológico
 - Igor Heizo Miyashita: back-end e autenticação
 - Lucas Monteiro Garrido: banco de dados, integração front-end e API, repositório e documentação
-- Lean Gabriel Telles Silva: banco de dados e testes
+- Lean Gabriel Telles Silva: banco de dados, testes e conceitos do front-end 
 
 Orientação: Prof. Felipe Cavalaro.
 
