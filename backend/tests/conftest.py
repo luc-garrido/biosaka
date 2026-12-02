@@ -53,6 +53,10 @@ def colmeia(client):
                                             "senha": "senha-ficticia-de-teste"})
     assert usuario.status_code == 201, usuario.text
     assert "senha" not in usuario.json() and "senha_hash" not in usuario.json()
+    login = client.post("/auth/login", json={"email": f"teste{telefone[1:]}@teste.com",
+                                             "senha": "senha-ficticia-de-teste"})
+    assert login.status_code == 200, login.text
+    client.headers["Authorization"] = "Bearer " + login.json()["access_token"]
     apiario = client.post("/apiarios", json={"usuario_id": usuario.json()["id"], "nome": "Teste"})
     assert apiario.status_code == 201, apiario.text
     dados = {"apiario_id": apiario.json()["id"], "codigo": "CX-01", "peso_tara_kg": "4.125"}
