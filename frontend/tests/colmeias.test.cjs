@@ -28,7 +28,7 @@ function tela(responder) {
         return this.textContent.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       }};
     }},
-    scrollTo() {}, setTimeout() {},
+    scrollTo() {}, setTimeout() {}, confirm: () => true,
     location: {replace: destino => navegacao.push(destino)}, AbortSignal,
     fetch: async (url, opcoes) => {
       chamadas.push({url, ...opcoes});
@@ -162,4 +162,27 @@ test('data futura e apiário inválido não fazem POST', async () => {
   await t.elemento('form').onsubmit(evento);
   assert.match(t.elemento('erro-apiario').textContent, /Selecione/);
   assert.equal(t.chamadas.some(c => c.method === 'POST'), false);
+});
+
+test('excluir faz DELETE e tira a colmeia da lista', async () => {
+  const t = tela((url, opcoes) => opcoes.method === 'DELETE' ? {status: 204} : consulta(url));
+  await t.carregar();
+  assert.match(t.elemento('lista').innerHTML, /data-acao="excluir"/);
+  const botao = {dataset: {id: '7', acao: 'excluir'}, disabled: false};
+  await t.elemento('lista').onclick({target: {closest: () => botao}});
+  const envio = t.chamadas.find(c => c.method === 'DELETE');
+  assert.equal(envio.url, '/api/colmeias/7');
+  assert.doesNotMatch(t.elemento('lista').innerHTML, /COL-001/);
+  assert.match(t.elemento('toast').textContent, /excluída/);
+});
+
+test('excluir colmeia com inspeções (409) mantém na lista e sugere desativar', async () => {
+  const t = tela((url, opcoes) => opcoes.method === 'DELETE'
+    ? {status: 409, corpo: {detail: 'dependencias'}} : consulta(url));
+  await t.carregar();
+  const botao = {dataset: {id: '7', acao: 'excluir'}, disabled: false};
+  await t.elemento('lista').onclick({target: {closest: () => botao}});
+  assert.match(t.elemento('lista').innerHTML, /COL-001/);
+  assert.match(t.elemento('toast').textContent, /Desativar/);
+  assert.equal(botao.disabled, false);
 });
