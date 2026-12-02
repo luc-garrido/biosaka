@@ -192,7 +192,7 @@ insuficientes").
 | index.html, sobre.html, como-funciona.html | Apresentação do projeto |
 | cadastro.html | Criação de conta (`POST /usuarios`) |
 | login.html | Login com JWT; o token fica no `sessionStorage` e é apagado ao fechar a aba |
-| colmeias.html | Lista, cadastra, desativa e reativa colmeias e cria apiários |
+| colmeias.html | Lista, cadastra, desativa, reativa e exclui colmeias (exclusão só sem histórico) e cria apiários |
 | detalhes.html | Diagnóstico em semáforo, gráfico de peso (7 dias, 30 dias e ano) e inspeções |
 | suporte.html | Ajuda e contato |
 
@@ -235,6 +235,7 @@ scripts SQL e o removem ao final; o banco `biosaka_v3_dev` e o dataset não são
 
 ## Equipe
 
+- Bruno De Souza: front-end
 - Lucas Rosário Gomes: front-end
 - Henrique Fernandes Silvestre: back-end e motor biológico
 - Igor Heizo Miyashita: back-end e autenticação
